@@ -1,83 +1,60 @@
-# NMR Evidence Pipeline
+# NMR Workbench
 
-A lightweight Dash app for NMR spectrum annotation, peak integration, NMR-yield calculation, QC classification, and quick visualization of saved reaction evidence.
+A local browser workspace for NMR spectra, substrate-scope matrices and control experiments, with a grey-green interface. This replaces the earlier public NMR Results Pipeline interface; earlier commits remain in Git history.
 
-## What It Does
+## Install and start
 
-- Loads processed NMR txt files with `intensity ppm` columns.
-- Loads TopSpin original txt exports with one intensity column by generating the ppm axis from `LEFT`, `RIGHT`, and `SIZE` metadata.
-- Supports ppm offset, visual zoom, picked peaks, manual integration regions, peak roles, and internal-standard yield calculation.
-- Supports crude aliquot scaling back to the full crude mass.
-- Saves reaction-level evidence and peak-integration records to CSV.
-- Provides a visualization tab for yield relationships, condition heatmaps, failure summaries, and a Random Forest feature-importance preview.
+Requires Python 3.10 or newer. Download this repository into a **new folder**. Do not copy it over an existing installation or experimental data directory.
 
-## Run Locally
+macOS / Linux:
 
-```bash
+```sh
 python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python nmr_evidence_app_v1_3_10_dropdown_display_fix.py
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -B launch.py
 ```
 
-Open:
+On macOS, subsequent launches can use `Start NMR.command` (double-click; if needed, run `chmod +x "Start NMR.command"` once).
 
-```text
-http://127.0.0.1:8050/
+Windows:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -B launch.py
 ```
 
-## Project Files
+The launcher opens the browser and chooses a free localhost port between 8051 and 8060. Its address is also in `runtime/server-url.txt`. The service stays running after the browser closes. To run in the foreground and stop with Ctrl+C, use the environment's Python to run `app.py`; optionally set `NMR_PORT` to an unused port. Keep the service on localhost; it is a personal tool without multi-user authentication.
 
-- `nmr_evidence_app_v1_3_10_dropdown_display_fix.py` - main Dash application.
-- `requirements.txt` - Python dependencies.
-- `data/nmr_txt/` - local NMR txt input directory (contents are ignored by git).
-- `data/internal_standard_library.csv` - internal standard defaults.
-- `data/compound_library.csv` - optional known-compound metadata.
-- `data/peak_region_library.csv` - reusable peak regions.
-- `data/project_templates.csv` - reusable project/series templates.
+Dependencies need an internet connection to install. Afterwards the app and Plotly assets run locally, without a CDN.
 
-The app creates local run outputs as needed:
+## Data and workflow
 
-- `data/reaction_master.csv`
-- `data/peak_integration_records.csv`
-- `data/backups/`
-- `results/`
+First launch creates an empty SQLite workspace with two generic groups and no experiments. No spectra, measurements or legacy data are bundled or automatically imported. All new records live in `data/workbench.sqlite`, with per-record snapshots and uploaded originals under `data/`. Set `NMR_WORKBENCH_DATA` to an **empty dedicated folder** if desired. Back up that entire folder while the server is stopped. Do not publish it.
 
-Those local run outputs are ignored by git.
+- Use the scope matrix for two substrate variables, or control cards for controls.
+- Pending → Add experiment creates an independent experiment for spectrum previews.
+- Upload a text spectrum (intensity and ppm columns, or supported TopSpin text export).
+- Pick peaks: follow the vertical cursor and drag an interval to mark its highest point. Press the active tool again to return to view controls.
+- Integrate: drag a range or choose two boundaries, then assign its role and proton count.
+- Numerical yield uses one product region and one internal-standard region. Other regions can remain marked Other. Peak labels are optional.
+- Results may be left Not recorded, or recorded as No target product / No conversion.
+- Defaults belong to each group. Actual internal-standard mass and aliquot mass are sample-specific.
+- Save draft or save the result explicitly; unsaved edits are not persisted by preview.
 
-NMR txt inputs are also kept local and ignored by git. Do not commit private or
-unpublished spectra; use synthetic or explicitly licensed data for public demos.
+For a weighed aliquot, yield uses `(product area / product H) / (standard area / standard H) × standard mmol × total crude mass / aliquot mass / limiting mmol × 100`. For the entire crude sample, the mass ratio is omitted. Validate peak assignment, proton counts, baseline and sampling assumptions against your own reference measurements. This is not a certified TopSpin implementation. As imported integrates against zero; experimental low-point baselines may overestimate areas.
 
-## NMR Txt Formats
+## Tests
 
-Processed two-column files:
+Tests generate synthetic spectra and use temporary databases:
 
-```text
-intensity ppm
+```sh
+.venv/bin/python -B -m unittest discover -s tests -v
+node tests/test_ui_state.cjs
 ```
 
-TopSpin original exports:
+Node.js is needed only for the UI regression tests. No original experiment files are needed.
 
-```text
-# LEFT = 10.0 ppm. RIGHT = -1.0 ppm.
-# SIZE = 4
-120
-240
-...
-```
+## Distribution
 
-For TopSpin original exports, the app generates:
-
-```text
-ppm[i] = LEFT + i * (RIGHT - LEFT) / (number_of_points - 1)
-```
-
-Then it applies the app-level ppm offset.
-
-## Notes
-
-- Use `View` mode for navigation and box-select zoom.
-- Use `Pick peak` mode to mark local maxima.
-- Use `Integrate` mode to select integration regions.
-- `Vertical height` only changes the y-axis view; it does not change integration values.
-- The Results / Review / Save section is intended for final yield calculation, manual outcome classification, and CSV export.
+See LICENSE and THIRD_PARTY_NOTICES.md. This public source distribution contains no experimental database, raw spectra, personal paths, runtime files or historical data exports. Local macOS application bundles are not included; use the portable launcher above.
