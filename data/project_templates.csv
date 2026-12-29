@@ -1,3 +1,0 @@
-﻿project,series,standard_reaction_id,substrate_id,substrate_name,product_id,product_name,radical_generator_id,radical_generator_name,mediator_id,mediator_name,catalyst_id,catalyst_name,solvent,additive,base,temperature_C,time_h,h2_pressure,light_condition,scale_mmol,substrate_amount_mmol,radical_generator_amount_mmol,mediator_loading_equiv,catalyst_loading_mol_percent,is_id,is_name,is_amount_mmol,is_mass_mg,is_mw,is_purity,is_h_count,limiting_reagent_id,limiting_reagent_mmol,sample_basis,crude_total_mass_mg,crude_mass_components_json,crude_nmr_aliquot_mass_mg,last_updated_at
-test_1,STD,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,2026-05-22 09:51:01
-test_2,STD,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,2026-05-22 09:51:01

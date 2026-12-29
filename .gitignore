@@ -1,21 +1,17 @@
-.DS_Store
+.venv/
 __pycache__/
 *.py[cod]
-
-.venv/
-venv/
-env/
-
+data/
 results/
-data/backups/
-
-# Local run outputs / user-specific reaction records.
-data/reaction_master.csv
-data/peak_integration_records.csv
-
-# Local NMR exports may contain private or unpublished experimental data.
-data/nmr_txt/*.txt
-
-# Historical scratch copies kept outside the published project.
-past versions/
-past_versions/
+legacy_data/
+legacy_results/
+runtime/
+*.sqlite*
+*.db*
+*.csv
+*.tsv
+*.zip
+*.bak
+.DS_Store
+.env
+.env.*
